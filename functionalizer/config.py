@@ -41,6 +41,7 @@ class FunctionalizationItemSpec:
 class OptimizationConfig:
     engine: str
     rdkit_forcefield: str
+    rdkit_preopt_before_xtb: bool
     xtb_method: str
     xtb_binary: str
     total_cores: int | None
@@ -136,8 +137,11 @@ dedupe_mode = "constitutional"
 [optimization]
 # none, rdkit, xtb
 engine = "none"
-# Used when engine = "rdkit": uff or mmff
-rdkit_forcefield = "uff"
+# Used for RDKit engine and optional XTB pre-optimization: none, uff, mmff
+rdkit_forcefield = "none"
+# Optional pre-optimization before XTB (after ETKDG embedding).
+# Default is false (recommended): ETKDG-only 3D initialization before XTB.
+rdkit_preopt_before_xtb = false
 # Used when engine = "xtb": gfn0, gfn1, gfn2, gfnff
 xtb_method = "gfn2"
 xtb_binary = "xtb"
@@ -512,7 +516,8 @@ def _parse_enumeration(block: dict) -> dict:
 
 def _parse_optimization(block: dict) -> OptimizationConfig:
     engine = block.get("engine", "none")
-    rdkit_forcefield = block.get("rdkit_forcefield", "uff")
+    rdkit_forcefield = block.get("rdkit_forcefield", "none")
+    rdkit_preopt_before_xtb = block.get("rdkit_preopt_before_xtb", False)
     xtb_method = block.get("xtb_method", "gfn2")
     xtb_binary = block.get("xtb_binary", "xtb")
     total_cores = block.get("total_cores")
@@ -523,8 +528,10 @@ def _parse_optimization(block: dict) -> OptimizationConfig:
 
     if engine not in {"none", "rdkit", "xtb"}:
         raise ConfigError("[optimization].engine must be one of: none, rdkit, xtb")
-    if rdkit_forcefield not in {"uff", "mmff"}:
-        raise ConfigError("[optimization].rdkit_forcefield must be uff or mmff")
+    if rdkit_forcefield not in {"none", "uff", "mmff"}:
+        raise ConfigError("[optimization].rdkit_forcefield must be none, uff, or mmff")
+    if not isinstance(rdkit_preopt_before_xtb, bool):
+        raise ConfigError("[optimization].rdkit_preopt_before_xtb must be true/false")
     if not isinstance(xtb_method, str) or not xtb_method.strip():
         raise ConfigError("[optimization].xtb_method must be a non-empty string")
     allowed_xtb_methods = {"gfn0", "gfn1", "gfn2", "gfnff", "0", "1", "2", "ff"}
@@ -549,6 +556,7 @@ def _parse_optimization(block: dict) -> OptimizationConfig:
     return OptimizationConfig(
         engine=engine,
         rdkit_forcefield=rdkit_forcefield,
+        rdkit_preopt_before_xtb=rdkit_preopt_before_xtb,
         xtb_method=xtb_method.strip().lower(),
         xtb_binary=xtb_binary.strip(),
         total_cores=total_cores,

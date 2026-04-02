@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from contextlib import nullcontext
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import shutil
@@ -175,6 +175,8 @@ def _optimize_xtb_parallel(
                 cores_per_job,
                 (str(run_root / f"mol_{idx + 1:06d}") if run_root else None),
                 calc_label,
+                optimization.rdkit_forcefield,
+                optimization.rdkit_preopt_before_xtb,
             )
         )
 
@@ -232,7 +234,9 @@ def _optimize_xtb_parallel(
     return optimized_mols, failures
 
 
-def _xtb_worker(payload: tuple[int, str, str, str, int, int, int, str | None, str]) -> tuple[int, str]:
+def _xtb_worker(
+    payload: tuple[int, str, str, str, int, int, int, str | None, str, str, bool]
+) -> tuple[int, str]:
     (
         idx,
         mol_block,
@@ -243,6 +247,8 @@ def _xtb_worker(payload: tuple[int, str, str, str, int, int, int, str | None, st
         cores_per_job,
         workdir,
         calc_label,
+        rdkit_forcefield,
+        rdkit_preopt_before_xtb,
     ) = payload
 
     try:
@@ -261,12 +267,20 @@ def _xtb_worker(payload: tuple[int, str, str, str, int, int, int, str | None, st
             f"charge={charge} multiplicity={multiplicity}"
         )
 
-    _ensure_reasonable_3d_start(
-        mol,
-        allchem=AllChem,
-        molecule_index=idx + 1,
-        phase="before_xtb",
-    )
+    rdkit_log_path: Path | None = None
+    if workdir:
+        rdkit_log_path = Path(workdir) / "rdkit.stderr.log"
+        rdkit_log_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with _redirect_stderr(rdkit_log_path):
+        _ensure_reasonable_3d_start(
+            mol,
+            allchem=AllChem,
+            molecule_index=idx + 1,
+            phase="before_xtb",
+            run_rdkit_preopt=rdkit_preopt_before_xtb,
+            preopt_forcefield=rdkit_forcefield,
+        )
 
     try:
         optimized = _optimize_xtb(
@@ -277,6 +291,8 @@ def _xtb_worker(payload: tuple[int, str, str, str, int, int, int, str | None, st
             multiplicity=multiplicity,
             cores_per_job=cores_per_job,
             workdir=workdir,
+            run_rdkit_preopt=rdkit_preopt_before_xtb,
+            preopt_forcefield=rdkit_forcefield,
         )
     except Exception as exc:
         raise ValueError(
@@ -321,10 +337,16 @@ def _optimize_rdkit(mol, forcefield: str):
         raise ValueError("RDKit is required for geometry optimization.") from exc
 
     work = Chem.Mol(mol)
-    if work.GetNumConformers() == 0:
-        status = _embed_3d_etkdg(work, AllChem)
-        if status != 0:
-            raise ValueError("RDKit embedding failed before optimization")
+    # Always generate a fresh 3D conformer for RDKit engine runs.
+    # This avoids inheriting flat/placeholder conformers from intermediate
+    # molblock serialization steps.
+    work.RemoveAllConformers()
+    status = _embed_3d_etkdg(work, AllChem)
+    if status != 0:
+        raise ValueError("RDKit embedding failed before optimization")
+
+    if forcefield == "none":
+        return work
 
     if forcefield == "mmff":
         if AllChem.MMFFHasAllMoleculeParams(work):
@@ -346,6 +368,8 @@ def _optimize_xtb(
     multiplicity: int,
     cores_per_job: int,
     workdir: str | None,
+    run_rdkit_preopt: bool,
+    preopt_forcefield: str,
 ):
     try:
         from rdkit import Chem
@@ -364,6 +388,8 @@ def _optimize_xtb(
         allchem=AllChem,
         molecule_index=None,
         phase="xtb_local",
+        run_rdkit_preopt=run_rdkit_preopt,
+        preopt_forcefield=preopt_forcefield,
     )
 
     xyz_block = Chem.MolToXYZBlock(work)
@@ -379,6 +405,11 @@ def _optimize_xtb(
             multiplicity=multiplicity,
             cores_per_job=cores_per_job,
         )
+        out_xyz = tmp_path / "xtbopt.xyz"
+        if not out_xyz.exists():
+            raise ValueError("XTB did not produce xtbopt.xyz")
+        coords = _read_xyz_coordinates(out_xyz)
+        _set_conformer_coordinates(work, coords)
     else:
         with tempfile.TemporaryDirectory(prefix="functionalizer_xtb_") as tmpdir:
             tmp_path = Path(tmpdir)
@@ -391,12 +422,11 @@ def _optimize_xtb(
                 multiplicity=multiplicity,
                 cores_per_job=cores_per_job,
             )
-
-    out_xyz = tmp_path / "xtbopt.xyz"
-    if not out_xyz.exists():
-        raise ValueError("XTB did not produce xtbopt.xyz")
-    coords = _read_xyz_coordinates(out_xyz)
-    _set_conformer_coordinates(work, coords)
+            out_xyz = tmp_path / "xtbopt.xyz"
+            if not out_xyz.exists():
+                raise ValueError("XTB did not produce xtbopt.xyz")
+            coords = _read_xyz_coordinates(out_xyz)
+            _set_conformer_coordinates(work, coords)
 
     return work
 
@@ -470,6 +500,8 @@ def _ensure_reasonable_3d_start(
     allchem,
     molecule_index: int | None,
     phase: str,
+    run_rdkit_preopt: bool,
+    preopt_forcefield: str,
 ) -> None:
     """Ensure molecule has a meaningful 3D conformer before XTB."""
     needs_embed = False
@@ -491,9 +523,13 @@ def _ensure_reasonable_3d_start(
                 )
             raise ValueError(f"RDKit embedding failed ({phase})")
 
-    # Skip UFF pre-relaxation for formally charged molecules: UFF often emits
-    # noisy "unrecognized charge state" warnings for these while XTB can still
-    # optimize them from the embedded geometry.
+    if not run_rdkit_preopt:
+        return
+    if preopt_forcefield == "none":
+        return
+
+    # Skip FF pre-relaxation for formally charged molecules: force-field typing
+    # can be noisy/unreliable there, while XTB can optimize from ETKDG geometry.
     has_formal_charge = any(atom.GetFormalCharge() != 0 for atom in mol.GetAtoms())
     if has_formal_charge:
         if molecule_index is not None:
@@ -503,7 +539,28 @@ def _ensure_reasonable_3d_start(
             )
         return
 
-    # Always run a short FF relaxation so XTB starts from a sane geometry.
+    if preopt_forcefield == "mmff":
+        try:
+            has_mmff = allchem.MMFFHasAllMoleculeParams(mol)
+        except Exception:
+            has_mmff = False
+        if has_mmff:
+            try:
+                mmff_status = allchem.MMFFOptimizeMolecule(mol, maxIters=200)
+                if molecule_index is not None and mmff_status != 0:
+                    print(
+                        f"RDKit pre-optimization warning ({phase}): "
+                        f"molecule index {molecule_index}, MMFF status={mmff_status}"
+                    )
+            except Exception as exc:
+                if molecule_index is not None:
+                    print(
+                        f"RDKit pre-optimization failed ({phase}): "
+                        f"molecule index {molecule_index}, cause: {exc}"
+                    )
+            return
+
+    # UFF path (explicitly requested or MMFF fallback).
     try:
         has_uff = allchem.UFFHasAllMoleculeParams(mol)
     except Exception:
@@ -541,6 +598,27 @@ def _embed_3d_etkdg(mol, allchem) -> int:
         return allchem.EmbedMolecule(mol, params)
     except Exception:
         return allchem.EmbedMolecule(mol, randomSeed=0xF00D)
+
+
+@contextmanager
+def _redirect_stderr(path: Path | None):
+    """Temporarily redirect process stderr to file.
+
+    This captures noisy RDKit C++ logs emitted on stderr inside worker processes.
+    """
+    if path is None:
+        yield
+        return
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        old_fd = os.dup(2)
+        try:
+            os.dup2(handle.fileno(), 2)
+            yield
+        finally:
+            os.dup2(old_fd, 2)
+            os.close(old_fd)
 
 
 

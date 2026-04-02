@@ -43,6 +43,7 @@ def _base_config(**kwargs):
         optimization=OptimizationConfig(
             engine="none",
             rdkit_forcefield="uff",
+            rdkit_preopt_before_xtb=False,
             xtb_method="gfn2",
             xtb_binary="xtb",
             total_cores=None,

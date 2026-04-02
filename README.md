@@ -117,7 +117,8 @@ dedupe_mode = "constitutional"
 
 [optimization]
 engine = "xtb"
-rdkit_forcefield = "uff"
+rdkit_forcefield = "none"
+rdkit_preopt_before_xtb = false
 xtb_method = "gfnff"
 xtb_binary = "xtb"
 total_cores = 16
@@ -213,7 +214,10 @@ Controls geometry optimization.
 
 Keys:
 - `engine` (optional, default `none`): `none` | `rdkit` | `xtb`
-- `rdkit_forcefield` (optional, default `uff`): `uff` | `mmff`
+- `rdkit_forcefield` (optional, default `none`): `none` | `uff` | `mmff`
+- `rdkit_preopt_before_xtb` (optional, default `false`): run RDKit FF pre-optimization before xTB
+  - if `false`, xTB starts from ETKDG 3D conformer directly
+  - if `true`, uses `rdkit_forcefield` (`mmff` falls back to `uff` if MMFF params are missing)
 - `xtb_method` (optional, default `gfn2`): `gfn0` | `gfn1` | `gfn2` | `gfnff` (also accepts `0`, `1`, `2`, `ff`)
 - `xtb_binary` (optional, default `xtb`)
 - `total_cores` (optional): integer `>= 1` (default = all available)

@@ -270,6 +270,7 @@ def _print_run_preamble(config, *, verbose: bool, single_core: bool) -> None:
     print(f"  dedupe_mode: {config.dedupe_mode}")
     print(
         f"  optimization: rdkit_forcefield={config.optimization.rdkit_forcefield}, "
+        f"rdkit_preopt_before_xtb={config.optimization.rdkit_preopt_before_xtb}, "
         f"xtb_method={config.optimization.xtb_method}, "
         f"xtb_binary={config.optimization.xtb_binary}, "
         f"continue_on_failure={config.optimization.continue_on_failure}, "
