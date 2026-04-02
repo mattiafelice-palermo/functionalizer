@@ -1,0 +1,12 @@
+name: functionalizer-dev
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - rdkit
+  - xtb
+  - tqdm
+  - pytest
+  - pip:
+      - -e .

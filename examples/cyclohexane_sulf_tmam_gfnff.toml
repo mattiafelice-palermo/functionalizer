@@ -1,0 +1,38 @@
+[scaffold]
+mode = "smiles"
+value = "C1CCCCC1"
+charge = 0
+multiplicity = 1
+
+[sites]
+mode = "all_c_h_all"
+
+[substituents]
+source_files = ["./data/functional_groups.txt"]
+
+[substituents.aliases]
+sulfonate = "[*]S(=O)(=O)[O-]"
+trimethylammonio_direct = "[*][N+](C)(C)C"
+
+[[substituents.item]]
+functionalizations = ["sulfonate", "trimethylammonio_direct"]
+count = 6
+max_substitutions_per_site = 100
+
+[enumeration]
+max_combinations = 20000
+dedupe_mode = "constitutional"
+
+[optimization]
+engine = "xtb"
+xtb_method = "gfnff"
+xtb_binary = "xtb"
+total_cores = 16
+cores_per_job = 1
+keep_xtb_workdirs = false
+xtb_workdir = "./xtb_runs"
+continue_on_failure = true
+
+[output]
+path = "./out/cyclohexane_sulf_tmam_gfnff.sdf"
+format = "sdf"

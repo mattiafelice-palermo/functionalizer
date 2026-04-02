@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "functionalizer"
+version = "0.1.0"
+description = "Enumerate scaffold functionalizations from TOML configs"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Functionalizer Contributors" }]
+keywords = ["chemistry", "rdkit", "enumeration", "cli", "xtb"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = ["tqdm>=4.66"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "build>=1.2", "twine>=5.1"]
+
+[project.scripts]
+functionalizer = "functionalizer.cli:main"
+
+[tool.setuptools]
+packages = ["functionalizer"]

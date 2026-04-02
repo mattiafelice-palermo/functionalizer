@@ -1,0 +1,147 @@
+// Auto-generated concrete functional groups from functional_groups.txt
+// Original preserved as functional_groups.txt
+// Format: label<TAB>attachable_pattern<TAB>note
+
+// Additional functional groups (concrete, functionalization-safe)
+// StandardName	SMARTS
+//--------------------------------------------------
+// Carbonyl derivatives (missing concrete variants)
+acyl_chloride	[*][C](=[O])[Cl]
+acyl_bromide	[*][C](=[O])[Br]
+mixed_anhydride_(acetyl)	[*][C](=[O])[O][C]([CH3])=[O]
+methyl_thioester	[*][C](=[O])[S][CH3]
+carbamate_(primary)	[*][O][C]([NH2])=[O]
+carbamate_(secondary)	[*][O][C](=[O])[NH][CH3]
+urea_(mono-substituted)	[*][NH][C]([NH2])=[O]
+imide_(symmetrical)	[*][N]([C]([CH3])=[O])[C]([CH3])=[O]
+// Nitrogen groups (expanded concrete forms)
+secondary_amine_(methyl)	[*][NH][CH3]
+tertiary_amine_(dimethyl)	[*][N]([CH3])[CH3]
+aniline-type_amine	[*][NH][c]1[cH][cH][cH][cH][cH]1
+hydrazone	[*][CH]=[N][NH2]
+azo_(aryl)	[*][N]=[N][c]1[cH][cH][cH][cH][cH]1
+azide	[*][N]=[N+]=[N-]
+//--------------------------------------------------
+// Sulfur groups (expanded concrete forms)
+ethyl_thioether	[*][S][CH2][CH3]
+ethyl_sulfoxide	[*][S](=[O])[CH2][CH3]
+ethyl_sulfone	[*][S](=[O])(=[O])[CH2][CH3]
+ethyl_sulfonate_ester	[*][S](=[O])(=[O])[O][CH2][CH3]
+thioamide_(primary)	[*][C]([NH2])=[S]
+//--------------------------------------------------
+// Phosphorus groups (basic concrete variants)
+phosphine_(primary)	[*][PH2]
+phosphine_oxide_(dimethyl)	[*][P]([CH3])([CH3])=[O]
+dimethyl_phosphate	[*][O][P](=[O])([O][CH3])[O][CH3]
+methyl_phosphonate	[*][O][P]([CH3])(=[O])[OH]
+phosphinate	[*][O][P]([CH3])([CH3])=[O]
+//--------------------------------------------------
+// Halogenated motifs (more specific than generic -X)
+chloromethyl	[*][CH2][Cl]
+bromomethyl	[*][CH2][Br]
+aryl_chloride	[*][c]1[cH][cH][cH][cH][c]1[Cl]
+aryl_bromide	[*][c]1[cH][cH][cH][cH][c]1[Br]
+perfluoroethyl	[*][C]([F])([F])[C]([F])([F])[F]
+//--------------------------------------------------
+// Ring / structural motifs (explicit attachment patterns)
+epoxide_(3-ring)	[*][CH]1[CH2][O]1
+aziridine_(3-ring)	[*][CH]1[CH2][NH]1
+5-membered_lactone_attachment	[*][C](=[O])[O][CH]1[CH2][CH2][CH2][CH2]1
+5-membered_lactam_attachment	[*][C](=[O])[NH][CH]1[CH2][CH2][CH2][CH2]1
+phenyl	[*][c]1[cH][cH][cH][cH][cH]1
+pyridine_ring	[*][c]1[cH][cH][n][cH][cH]1
+furan_ring	[*][c]1[cH][cH][o][cH]1
+thiophene_ring	[*][c]1[cH][cH][s][cH]1
+// Expanded functional groups (concrete, no generic patterns)
+// StandardName	SMARTS
+//--------------------------------------------------
+// Ketones (expanded)
+ethyl_ketone	[*][C](=[O])[CH2][CH3]
+isopropyl_ketone	[*][C](=[O])[CH]([CH3])[CH3]
+aryl_ketone	[*][C](=[O])[c]1[cH][cH][cH][cH][cH]1
+//--------------------------------------------------
+// Esters (expanded)
+ethyl_ester	[*][C](=[O])[O][CH2][CH3]
+phenyl_ester	[*][C](=[O])[O][c]1[cH][cH][cH][cH][cH]1
+propionoxy	[*][O][C](=[O])[CH2][CH3]
+benzoyloxy	[*][O][C](=[O])[c]1[cH][cH][cH][cH][cH]1
+//--------------------------------------------------
+// Amines (expanded)
+secondary_amine_(ethyl)	[*][NH][CH2][CH3]
+isopropyl_amine	[*][NH][CH]([CH3])[CH3]
+tertiary_amine_(Me/Et)	[*][N]([CH3])[CH2][CH3]
+diethyl_amine	[*][N]([CH2][CH3])[CH2][CH3]
+//--------------------------------------------------
+// Thioethers (expanded)
+aryl_thioether	[*][S][c]1[cH][cH][cH][cH][cH]1
+isopropyl_thioether	[*][S][CH]([CH3])[CH3]
+//--------------------------------------------------
+// Sulfoxides (expanded)
+aryl_sulfoxide	[*][S](=[O])[c]1[cH][cH][cH][cH][cH]1
+isopropyl_sulfoxide	[*][S](=[O])[CH]([CH3])[CH3]
+//--------------------------------------------------
+// Sulfones (expanded)
+aryl_sulfone	[*][S](=[O])(=[O])[c]1[cH][cH][cH][cH][cH]1
+isopropyl_sulfone	[*][S](=[O])(=[O])[CH]([CH3])[CH3]
+//--------------------------------------------------
+// Sulfonate esters (expanded)
+aryl_sulfonate	[*][S](=[O])(=[O])[O][c]1[cH][cH][cH][cH][cH]1
+isopropyl_sulfonate	[*][S](=[O])(=[O])[O][CH]([CH3])[CH3]
+//--------------------------------------------------
+// Phosphorus groups (expanded, still minimal but usable)
+dimethyl_phosphine	[*][P]([CH3])[CH3]
+diethyl_phosphine	[*][P]([CH2][CH3])[CH2][CH3]
+phosphine_oxide_(diethyl)	[*][P](=[O])([CH2][CH3])[CH2][CH3]
+diethyl_phosphate	[*][O][P](=[O])([O][CH2][CH3])[O][CH2][CH3]
+ethyl_phosphonate	[*][O][P](=[O])([OH])[CH2][CH3]
+phosphinate_(diethyl)	[*][O][P](=[O])([CH2][CH3])[CH2][CH3]
+// StandardName	SMARTS
+//--------------------------------------------------
+methyl_amide	[*][NH][C]([CH3])=[O]
+carboxylic_acid -C(=O)O	[*][C](=[O])[OH]
+carbonyl_methyl_ester-C(=O)OMe	[*][C](=[O])[O][CH3]
+terminal_aldehyde-C(=O)H	[*][C]([CH3])=[O]
+amide	[*][C]([NH2])=[O]
+isocyanate	[*][N]=[C]=[O]
+isothiocyanate	[*][N]=[C]=[S]
+//--------------------------------------------------
+// Nitrogen containing
+nitro	[*][N+](=[O])[O-]
+nitroso	[*][N]=[O]
+oximes	[*]=[N][OH]
+Imines	[*]=[N][CH3]
+Imines	[*][N]=[CH2]
+terminal_azo	[*][N]=[N][CH3]
+hydrazines	[*][N]=[NH]
+diazo	[*][NH+]=[N-]
+cyano	[*][C]#[N]
+//--------------------------------------------------
+// S containing
+// S containing
+primary_sulfonamide	[*][S]([NH2])(=[O])=[O]
+methyl_sulfonamide	[*][NH][S]([CH3])(=[O])=[O]
+sulfonic_acid	[*][S](=[O])(=[O])[OH]
+methyl_ester_sulfonyl	[*][S](=[O])(=[O])[O][CH3]
+methyl_sulfonyl	[*][S]([CH3])(=[O])=[O]
+sulfonyl_chloride	[*][S](=[O])(=[O])[Cl]
+methyl_sulfinyl	[*][S]([CH3])=[O]
+methylthio	[*][S][CH3]
+thiols	[*][SH]
+thiocarbonyls	[*]=[S]
+//--------------------------------------------------
+//Miscellaneous fragments:
+halogens	[*][F]
+-tBu	[*][C]([CH3])([CH3])[CH3]	t-butyl
+trifluoromethyl	[*][C]([F])([F])[F]
+acetylenes	[*][C]#[CH]
+cyclopropyl	[*][CH]1[CH2][CH2]1
+//--------------------------------------------------
+//Really teeny stuff:
+ethoxy	[*][O][CH2][CH3]
+methoxy	[*][O][CH3]
+side-chain_hydroxyls	[*][OH]
+side-chain_aldehydes_or_ketones	[*]=[O]
+primary_amines	[*][NH2]
+nitriles	[*]#[N]
+terminal_imine	[*]=[NH]
+imine_methyl	[*]=[N][CH3]

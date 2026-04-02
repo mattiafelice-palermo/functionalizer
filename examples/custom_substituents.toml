@@ -1,0 +1,33 @@
+[scaffold]
+mode = "smiles"
+value = "c1ccccc1"
+charge = 0
+multiplicity = 1
+
+[sites]
+mode = "aromatic_c_h_all"
+
+[substituents]
+source_files = ["./data/functional_groups.txt"]
+
+[substituents.aliases]
+difluoromethyl = "[*]C(F)F"
+nitro = "[*][N+](=O)[O-]"
+
+[[substituents.item]]
+functionalizations = ["difluoromethyl", "nitro"]
+count = 2
+max_substitutions_per_site = 1
+
+[enumeration]
+max_combinations = 2000
+dedupe_mode = "stereo"
+
+[optimization]
+engine = "rdkit"
+rdkit_forcefield = "mmff"
+continue_on_failure = true
+
+[output]
+path = "./out/custom_substituents.sdf"
+format = "sdf"
